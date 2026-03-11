@@ -76,11 +76,11 @@ fun MainScreen(viewModel: MainViewModel) {
                 ),
             )
 
-            // Live RTSP feed — drag to pan/tilt
+            // Live RTSP feed — drag to pan/tilt, pinch to zoom
             RtspPlayerView(
                 rtspUrl = rtspUrl,
-                onDrag = viewModel::onPtzMove,
-                onDragEnd = viewModel::onPtzStop,
+                onPtzCommand = viewModel::onPtzCommand,
+                onGestureEnd = viewModel::onPtzStop,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),

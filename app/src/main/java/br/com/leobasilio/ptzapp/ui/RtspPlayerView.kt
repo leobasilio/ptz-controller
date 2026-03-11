@@ -2,17 +2,17 @@ package br.com.leobasilio.ptzapp.ui
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,27 +29,32 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import br.com.leobasilio.ptzapp.R
+import kotlin.math.abs
 
 /**
- * Displays the live RTSP feed and translates drag gestures into PTZ velocity commands.
+ * Displays the live RTSP feed and maps touch gestures to PTZ velocity commands:
  *
- * The drag offset from the touch-down point is mapped linearly to a velocity in [-1, 1]:
- *   - Horizontal drag → pan (right = positive)
- *   - Vertical drag   → tilt (up = positive, i.e. screen-y is inverted)
- * A drag of [MAX_DRAG_DP] dp or more in any direction results in full speed (±1).
+ *  - Single-finger drag → pan/tilt
+ *      Offset from touch-down point maps linearly to velocity in [-1, 1].
+ *      [MAX_DRAG_DP] dp from start = full speed.  Horizontal = pan, vertical = tilt.
+ *
+ *  - Two-finger pinch → zoom
+ *      Scale change per event × [ZOOM_SENSITIVITY] = zoom velocity in [-1, 1].
+ *      Spreading fingers = zoom in (+), pinching = zoom out (−).
+ *
+ *  Releasing all fingers sends a stop command.
  */
 @OptIn(UnstableApi::class)
 @Composable
 fun RtspPlayerView(
     rtspUrl: String?,
-    onDrag: (pan: Float, tilt: Float) -> Unit,
-    onDragEnd: () -> Unit,
+    onPtzCommand: (pan: Float, tilt: Float, zoom: Float) -> Unit,
+    onGestureEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val player = remember { ExoPlayer.Builder(context).build() }
     val maxDragPx = with(LocalDensity.current) { MAX_DRAG_DP.dp.toPx() }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
 
     DisposableEffect(Unit) {
         onDispose { player.release() }
@@ -69,24 +74,44 @@ fun RtspPlayerView(
         modifier = modifier
             .background(Color.Black)
             .pointerInput(rtspUrl) {
-                detectDragGestures(
-                    onDragStart = { dragOffset = Offset.Zero },
-                    onDrag = { change, amount ->
-                        change.consume()
-                        dragOffset += amount
-                        val pan = (dragOffset.x / maxDragPx).coerceIn(-1f, 1f)
-                        val tilt = (-dragOffset.y / maxDragPx).coerceIn(-1f, 1f)
-                        onDrag(pan, tilt)
-                    },
-                    onDragEnd = {
-                        dragOffset = Offset.Zero
-                        onDragEnd()
-                    },
-                    onDragCancel = {
-                        dragOffset = Offset.Zero
-                        onDragEnd()
-                    },
-                )
+                var dragOffset = Offset.Zero
+
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    dragOffset = Offset.Zero
+
+                    do {
+                        val event = awaitPointerEvent()
+                        val activePointers = event.changes.count { it.pressed }
+
+                        when {
+                            activePointers >= 2 -> {
+                                // Pinch → zoom; reset accumulated drag so a
+                                // subsequent single-finger move starts fresh.
+                                val zoomFactor = event.calculateZoom()
+                                val zoomVelocity = ((zoomFactor - 1f) * ZOOM_SENSITIVITY)
+                                    .coerceIn(-1f, 1f)
+                                if (abs(zoomVelocity) > 0.02f) {
+                                    onPtzCommand(0f, 0f, zoomVelocity)
+                                }
+                                dragOffset = Offset.Zero
+                            }
+
+                            activePointers == 1 -> {
+                                // Single finger → pan/tilt
+                                dragOffset += event.calculatePan()
+                                val pan = (dragOffset.x / maxDragPx).coerceIn(-1f, 1f)
+                                val tilt = (-dragOffset.y / maxDragPx).coerceIn(-1f, 1f)
+                                onPtzCommand(pan, tilt, 0f)
+                            }
+                        }
+
+                        event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+
+                    dragOffset = Offset.Zero
+                    onGestureEnd()
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -111,4 +136,8 @@ fun RtspPlayerView(
     }
 }
 
+// A drag of this many dp from the touch-down point = full pan/tilt speed (1.0)
 private const val MAX_DRAG_DP = 150f
+
+// Pinch scale-factor change × this = zoom velocity; 0.07 change → ~1.0 velocity
+private const val ZOOM_SENSITIVITY = 15f

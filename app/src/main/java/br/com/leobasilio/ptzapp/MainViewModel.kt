@@ -39,22 +39,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // PTZ gesture control — velocity in [-1, 1] per axis
+    // PTZ gesture control — all velocities in [-1, 1]
     private var lastPan = 0f
     private var lastTilt = 0f
+    private var lastZoom = 0f
 
-    fun onPtzMove(pan: Float, tilt: Float) {
-        // Skip if velocity hasn't changed meaningfully (avoids flooding the camera)
-        if (abs(pan - lastPan) < 0.05f && abs(tilt - lastTilt) < 0.05f) return
-        lastPan = pan
-        lastTilt = tilt
+    fun onPtzCommand(pan: Float, tilt: Float, zoom: Float) {
+        // Skip if nothing changed meaningfully (avoids flooding the camera)
+        if (abs(pan - lastPan) < 0.05f && abs(tilt - lastTilt) < 0.05f && abs(zoom - lastZoom) < 0.05f) return
+        lastPan = pan; lastTilt = tilt; lastZoom = zoom
         val ip = _selectedCamera.value?.ip ?: return
-        viewModelScope.launch { OnvifClient.continuousMove(ip, pan, tilt, 0f) }
+        viewModelScope.launch { OnvifClient.continuousMove(ip, pan, tilt, zoom) }
     }
 
     fun onPtzStop() {
-        lastPan = 0f
-        lastTilt = 0f
+        lastPan = 0f; lastTilt = 0f; lastZoom = 0f
         val ip = _selectedCamera.value?.ip ?: return
         viewModelScope.launch { OnvifClient.stopMove(ip) }
     }
