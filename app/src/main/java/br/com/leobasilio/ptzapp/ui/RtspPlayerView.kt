@@ -13,12 +13,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import br.com.leobasilio.ptzapp.R
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -61,7 +63,7 @@ fun RtspPlayerView(
             )
         } else {
             Text(
-                text = "Select a camera to start streaming",
+                text = stringResource(R.string.hint_select_camera),
                 color = Color.Gray,
             )
         }

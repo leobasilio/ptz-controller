@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">PTZ APP</string>
+
+    <!-- Camera sidebar -->
+    <string name="cameras_header">CÂMERAS</string>
+    <string name="add_camera">Adicionar Câmera</string>
+    <string name="cd_add_camera">Adicionar câmera</string>
+    <string name="cd_camera_icon">Câmera</string>
+
+    <!-- Add camera dialog -->
+    <string name="dialog_add_camera_title">Adicionar Câmera</string>
+    <string name="field_label">Nome</string>
+    <string name="field_ip">Endereço IP</string>
+    <string name="btn_add">Adicionar</string>
+    <string name="btn_cancel">Cancelar</string>
+
+    <!-- Player -->
+    <string name="hint_select_camera">Selecione uma câmera para iniciar a transmissão</string>
+
+    <!-- Toolbar -->
+    <string name="cd_settings">Configurações</string>
+    <string name="cd_info">Informações</string>
 </resources>

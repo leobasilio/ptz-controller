@@ -43,7 +43,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _rtspUrl.value = null
         viewModelScope.launch {
             _rtspUrl.value = OnvifClient.getStreamUri(camera.ip)
-                ?: "rtsp://admin:admin@${camera.ip}:554/stream1"
+                ?: "rtsp://admin:admin@${camera.ip}:554"
         }
     }
 }

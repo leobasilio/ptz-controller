@@ -3,6 +3,7 @@ package br.com.leobasilio.ptzapp.data
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import androidx.core.content.edit
 
 class CameraRepository(context: Context) {
 
@@ -24,7 +25,7 @@ class CameraRepository(context: Context) {
     }
 
     private fun save(cameras: List<Camera>) {
-        prefs.edit().putString(KEY_CAMERAS, gson.toJson(cameras)).apply()
+        prefs.edit { putString(KEY_CAMERAS, gson.toJson(cameras)) }
     }
 
     companion object {

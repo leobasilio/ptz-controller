@@ -23,8 +23,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import br.com.leobasilio.ptzapp.MainViewModel
+import br.com.leobasilio.ptzapp.R
 import br.com.leobasilio.ptzapp.ui.theme.ContentBg
 import br.com.leobasilio.ptzapp.ui.theme.ToolbarBg
 
@@ -62,10 +64,10 @@ fun MainScreen(viewModel: MainViewModel) {
                 actions = {
                     // TODO: replace placeholders with real tools
                     IconButton(onClick = { /* TODO */ }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.cd_settings))
                     }
                     IconButton(onClick = { /* TODO */ }) {
-                        Icon(Icons.Outlined.Info, contentDescription = "Info")
+                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.cd_info))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

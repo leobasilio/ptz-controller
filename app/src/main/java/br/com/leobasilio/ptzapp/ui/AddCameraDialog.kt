@@ -14,8 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import br.com.leobasilio.ptzapp.R
 
 @Composable
 fun AddCameraDialog(
@@ -28,20 +30,20 @@ fun AddCameraDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Camera") },
+        title = { Text(stringResource(R.string.dialog_add_camera_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Label") },
+                    label = { Text(stringResource(R.string.field_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it },
-                    label = { Text("IP Address") },
+                    label = { Text(stringResource(R.string.field_ip)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -52,10 +54,10 @@ fun AddCameraDialog(
             TextButton(
                 onClick = { if (canAdd) onAdd(label.trim(), ip.trim()) },
                 enabled = canAdd,
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.btn_add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         },
     )
 }
