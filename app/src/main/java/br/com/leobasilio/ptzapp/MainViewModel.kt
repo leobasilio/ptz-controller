@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -36,6 +37,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _selectedCamera.value = null
             _rtspUrl.value = null
         }
+    }
+
+    // PTZ gesture control — velocity in [-1, 1] per axis
+    private var lastPan = 0f
+    private var lastTilt = 0f
+
+    fun onPtzMove(pan: Float, tilt: Float) {
+        // Skip if velocity hasn't changed meaningfully (avoids flooding the camera)
+        if (abs(pan - lastPan) < 0.05f && abs(tilt - lastTilt) < 0.05f) return
+        lastPan = pan
+        lastTilt = tilt
+        val ip = _selectedCamera.value?.ip ?: return
+        viewModelScope.launch { OnvifClient.continuousMove(ip, pan, tilt, 0f) }
+    }
+
+    fun onPtzStop() {
+        lastPan = 0f
+        lastTilt = 0f
+        val ip = _selectedCamera.value?.ip ?: return
+        viewModelScope.launch { OnvifClient.stopMove(ip) }
     }
 
     fun selectCamera(camera: Camera) {
