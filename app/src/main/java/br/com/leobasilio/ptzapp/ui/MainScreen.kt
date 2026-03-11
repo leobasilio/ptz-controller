@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -37,6 +41,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val selectedCamera by viewModel.selectedCamera.collectAsState()
     val rtspUrl by viewModel.rtspUrl.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
+    var showRemoveDialog by remember { mutableStateOf(false) }
 
     Row(modifier = Modifier.fillMaxSize()) {
 
@@ -62,6 +67,15 @@ fun MainScreen(viewModel: MainViewModel) {
             TopAppBar(
                 title = {},
                 actions = {
+                    if (selectedCamera != null) {
+                        IconButton(onClick = { showRemoveDialog = true }) {
+                            Icon(
+                                Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.cd_remove_camera),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
                     // TODO: replace placeholders with real tools
                     IconButton(onClick = { /* TODO */ }) {
                         Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.cd_settings))
@@ -86,6 +100,29 @@ fun MainScreen(viewModel: MainViewModel) {
                     .fillMaxWidth(),
             )
         }
+    }
+
+    if (showRemoveDialog && selectedCamera != null) {
+        AlertDialog(
+            onDismissRequest = { showRemoveDialog = false },
+            title = { Text(stringResource(R.string.dialog_remove_camera_title)) },
+            text = {
+                Text(stringResource(R.string.dialog_remove_camera_message, selectedCamera.label))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.removeCamera(selectedCamera.id)
+                        showRemoveDialog = false
+                    },
+                ) { Text(stringResource(R.string.btn_remove), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveDialog = false }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            },
+        )
     }
 
     if (showAddDialog) {

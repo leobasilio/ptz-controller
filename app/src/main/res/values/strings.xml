@@ -20,4 +20,10 @@
     <!-- Toolbar -->
     <string name="cd_settings">Configurações</string>
     <string name="cd_info">Informações</string>
+    <string name="cd_remove_camera">Remover câmera</string>
+
+    <!-- Remove camera dialog -->
+    <string name="dialog_remove_camera_title">Remover câmera</string>
+    <string name="dialog_remove_camera_message">Deseja remover a câmera \"%s\"?</string>
+    <string name="btn_remove">Remover</string>
 </resources>
