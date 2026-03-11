@@ -18,8 +18,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,20 +67,15 @@ fun CameraSidebar(
         }
 
         HorizontalDivider(color = DividerColor)
-        TextButton(
+        IconButton(
             onClick = onAddCamera,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = stringResource(R.string.cd_add_camera),
                 tint = AccentColor,
-                modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(4.dp))
-            Text(text = stringResource(R.string.add_camera), color = AccentColor, fontSize = 11.sp)
         }
     }
 }

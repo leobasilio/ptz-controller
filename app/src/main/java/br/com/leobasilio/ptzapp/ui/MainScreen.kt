@@ -102,17 +102,18 @@ fun MainScreen(viewModel: MainViewModel) {
         }
     }
 
-    if (showRemoveDialog && selectedCamera != null) {
+    val cameraToRemove = selectedCamera
+    if (showRemoveDialog && cameraToRemove != null) {
         AlertDialog(
             onDismissRequest = { showRemoveDialog = false },
             title = { Text(stringResource(R.string.dialog_remove_camera_title)) },
             text = {
-                Text(stringResource(R.string.dialog_remove_camera_message, selectedCamera.label))
+                Text(stringResource(R.string.dialog_remove_camera_message, cameraToRemove.label))
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.removeCamera(selectedCamera.id)
+                        viewModel.removeCamera(cameraToRemove.id)
                         showRemoveDialog = false
                     },
                 ) { Text(stringResource(R.string.btn_remove), color = MaterialTheme.colorScheme.error) }

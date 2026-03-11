@@ -1,6 +1,7 @@
 package br.com.leobasilio.ptzapp.ui
 
-import androidx.annotation.OptIn
+import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -23,12 +24,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.media3.common.MediaItem
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import br.com.leobasilio.ptzapp.R
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.util.VLCVideoLayout
 import kotlin.math.abs
 
 /**
@@ -44,7 +44,6 @@ import kotlin.math.abs
  *
  *  Releasing all fingers sends a stop command.
  */
-@OptIn(UnstableApi::class)
 @Composable
 fun RtspPlayerView(
     rtspUrl: String?,
@@ -53,20 +52,30 @@ fun RtspPlayerView(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val player = remember { ExoPlayer.Builder(context).build() }
     val maxDragPx = with(LocalDensity.current) { MAX_DRAG_DP.dp.toPx() }
 
+    val libVLC = remember {
+        LibVLC(context, arrayListOf("--rtsp-tcp", "--network-caching=300"))
+    }
+    val mediaPlayer = remember { MediaPlayer(libVLC) }
+
     DisposableEffect(Unit) {
-        onDispose { player.release() }
+        onDispose {
+            mediaPlayer.stop()
+            mediaPlayer.detachViews()
+            mediaPlayer.release()
+            libVLC.release()
+        }
     }
 
     LaunchedEffect(rtspUrl) {
-        player.stop()
-        player.clearMediaItems()
+        mediaPlayer.stop()
         if (rtspUrl != null) {
-            player.setMediaItem(MediaItem.fromUri(rtspUrl))
-            player.prepare()
-            player.play()
+            Log.d("RtspPlayerView", "Connecting to RTSP URL: $rtspUrl")
+            val media = Media(libVLC, Uri.parse(rtspUrl))
+            mediaPlayer.media = media
+            media.release()
+            mediaPlayer.play()
         }
     }
 
@@ -118,13 +127,10 @@ fun RtspPlayerView(
         if (rtspUrl != null) {
             AndroidView(
                 factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        this.player = player
-                        useController = false
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    VLCVideoLayout(ctx).also { layout ->
+                        mediaPlayer.attachViews(layout, null, false, false)
                     }
                 },
-                update = { view -> view.player = player },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
